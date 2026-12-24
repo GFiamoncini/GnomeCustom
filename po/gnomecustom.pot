@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: GnomeCustom 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/gfiamoncini/gnomecustom/issues\n"
-"POT-Creation-Date: 2026-11-05 22:22-0300\n"
+"POT-Creation-Date: 2026-11-18 22:15-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -202,7 +202,7 @@ msgid "Where the volume and brightness pop-ups sit across the screen"
 msgstr ""
 
 #: gnomeCustom@gfiamoncini.com/prefs/pages/theme.js:131
-#: gnomeCustom@gfiamoncini.com/prefs/pages/bluetooth.js:33
+#: gnomeCustom@gfiamoncini.com/prefs/pages/bluetooth.js:46
 #: gnomeCustom@gfiamoncini.com/prefs/pages/media.js:153
 #: gnomeCustom@gfiamoncini.com/prefs/pages/weather.js:161
 #: gnomeCustom@gfiamoncini.com/prefs/pages/aiusage.js:143
@@ -217,7 +217,7 @@ msgid "Center"
 msgstr ""
 
 #: gnomeCustom@gfiamoncini.com/prefs/pages/theme.js:133
-#: gnomeCustom@gfiamoncini.com/prefs/pages/bluetooth.js:35
+#: gnomeCustom@gfiamoncini.com/prefs/pages/bluetooth.js:48
 #: gnomeCustom@gfiamoncini.com/prefs/pages/media.js:155
 #: gnomeCustom@gfiamoncini.com/prefs/pages/weather.js:163
 #: gnomeCustom@gfiamoncini.com/prefs/pages/aiusage.js:145
@@ -323,7 +323,7 @@ msgid ""
 msgstr ""
 
 #: gnomeCustom@gfiamoncini.com/prefs/pages/theme.js:239
-#: gnomeCustom@gfiamoncini.com/prefs/pages/bluetooth.js:25
+#: gnomeCustom@gfiamoncini.com/prefs/pages/bluetooth.js:38
 #: gnomeCustom@gfiamoncini.com/prefs/pages/media.js:146
 msgid "Top bar"
 msgstr ""
@@ -853,18 +853,18 @@ msgstr ""
 msgid "This application is not installed"
 msgstr ""
 
-#: gnomeCustom@gfiamoncini.com/prefs/pages/bluetooth.js:20
+#: gnomeCustom@gfiamoncini.com/prefs/pages/bluetooth.js:28
 msgid "Bluetooth"
 msgstr ""
 
-#: gnomeCustom@gfiamoncini.com/prefs/pages/bluetooth.js:26
+#: gnomeCustom@gfiamoncini.com/prefs/pages/bluetooth.js:39
 msgid ""
 "Each connected device appears with its battery. The card lists paired "
 "devices and turns the radio on or off; clicking a device connects or "
 "disconnects it, and the ✕ hides it from the card."
 msgstr ""
 
-#: gnomeCustom@gfiamoncini.com/prefs/pages/bluetooth.js:29
+#: gnomeCustom@gfiamoncini.com/prefs/pages/bluetooth.js:42
 #: gnomeCustom@gfiamoncini.com/prefs/pages/media.js:149
 #: gnomeCustom@gfiamoncini.com/prefs/pages/weather.js:157
 #: gnomeCustom@gfiamoncini.com/prefs/pages/aiusage.js:139
@@ -874,7 +874,7 @@ msgstr ""
 msgid "Position"
 msgstr ""
 
-#: gnomeCustom@gfiamoncini.com/prefs/pages/bluetooth.js:34
+#: gnomeCustom@gfiamoncini.com/prefs/pages/bluetooth.js:47
 #: gnomeCustom@gfiamoncini.com/prefs/pages/media.js:154
 #: gnomeCustom@gfiamoncini.com/prefs/pages/weather.js:162
 #: gnomeCustom@gfiamoncini.com/prefs/pages/aiusage.js:144
@@ -884,34 +884,62 @@ msgstr ""
 msgid "Centre"
 msgstr ""
 
-#: gnomeCustom@gfiamoncini.com/prefs/pages/bluetooth.js:39
+#: gnomeCustom@gfiamoncini.com/prefs/pages/bluetooth.js:52
 msgid "Hide when nothing is connected"
 msgstr ""
 
-#: gnomeCustom@gfiamoncini.com/prefs/pages/bluetooth.js:40
+#: gnomeCustom@gfiamoncini.com/prefs/pages/bluetooth.js:53
 msgid "When off, the Bluetooth icon stays in the top bar"
 msgstr ""
 
-#: gnomeCustom@gfiamoncini.com/prefs/pages/bluetooth.js:46
+#: gnomeCustom@gfiamoncini.com/prefs/pages/bluetooth.js:59
 msgid "Battery"
 msgstr ""
 
-#: gnomeCustom@gfiamoncini.com/prefs/pages/bluetooth.js:48
+#: gnomeCustom@gfiamoncini.com/prefs/pages/bluetooth.js:61
 msgid "Battery percentage in the top bar"
 msgstr ""
 
-#: gnomeCustom@gfiamoncini.com/prefs/pages/bluetooth.js:49
+#: gnomeCustom@gfiamoncini.com/prefs/pages/bluetooth.js:62
 msgid ""
 "When off, only the icon of each device is shown; the card keeps the "
 "percentage"
 msgstr ""
 
-#: gnomeCustom@gfiamoncini.com/prefs/pages/bluetooth.js:54
+#: gnomeCustom@gfiamoncini.com/prefs/pages/bluetooth.js:67
 msgid "Low battery at or below"
 msgstr ""
 
-#: gnomeCustom@gfiamoncini.com/prefs/pages/bluetooth.js:55
+#: gnomeCustom@gfiamoncini.com/prefs/pages/bluetooth.js:68
 msgid "In percent; the device turns red. 0 turns the warning off"
+msgstr ""
+
+#: gnomeCustom@gfiamoncini.com/prefs/pages/bluetooth.js:88
+msgid "Device names"
+msgstr ""
+
+#: gnomeCustom@gfiamoncini.com/prefs/pages/bluetooth.js:89
+msgid ""
+"A name that only GnomeCustom shows, in the Bluetooth card. The system keeps "
+"its own name; clearing the field goes back to it. The pencil next to a "
+"device in the card opens this list."
+msgstr ""
+
+#: gnomeCustom@gfiamoncini.com/prefs/pages/bluetooth.js:105
+msgid "Bluetooth is not available"
+msgstr ""
+
+#: gnomeCustom@gfiamoncini.com/prefs/pages/bluetooth.js:106
+msgid "The list appears when the Bluetooth service is running."
+msgstr ""
+
+#: gnomeCustom@gfiamoncini.com/prefs/pages/bluetooth.js:117
+#: gnomeCustom@gfiamoncini.com/ui/bluetooth/indicator.js:104
+msgid "No paired devices"
+msgstr ""
+
+#: gnomeCustom@gfiamoncini.com/prefs/pages/bluetooth.js:118
+msgid "Pair a device in the Bluetooth settings, then reopen this window."
 msgstr ""
 
 #: gnomeCustom@gfiamoncini.com/prefs/pages/media.js:26
@@ -1139,7 +1167,7 @@ msgid "Options meant for working on the extension itself."
 msgstr ""
 
 #: gnomeCustom@gfiamoncini.com/prefs/pages/advanced.js:116
-#: gnomeCustom@gfiamoncini.com/schemas/org.gnome.shell.extensions.gnomecustom.gschema.xml:134
+#: gnomeCustom@gfiamoncini.com/schemas/org.gnome.shell.extensions.gnomecustom.gschema.xml:143
 msgid "Warn about conflicting extensions"
 msgstr ""
 
@@ -1150,7 +1178,7 @@ msgid ""
 msgstr ""
 
 #: gnomeCustom@gfiamoncini.com/prefs/pages/advanced.js:124
-#: gnomeCustom@gfiamoncini.com/schemas/org.gnome.shell.extensions.gnomecustom.gschema.xml:140
+#: gnomeCustom@gfiamoncini.com/schemas/org.gnome.shell.extensions.gnomecustom.gschema.xml:149
 msgid "Check cleanup on disable"
 msgstr ""
 
@@ -1200,48 +1228,48 @@ msgstr ""
 msgid "No applications found"
 msgstr ""
 
-#: gnomeCustom@gfiamoncini.com/ui/bluetooth/indicator.js:99
+#: gnomeCustom@gfiamoncini.com/ui/bluetooth/indicator.js:101
 msgid "No Bluetooth adapter"
 msgstr ""
 
-#: gnomeCustom@gfiamoncini.com/ui/bluetooth/indicator.js:100
+#: gnomeCustom@gfiamoncini.com/ui/bluetooth/indicator.js:102
 msgid "Bluetooth is off"
 msgstr ""
 
-#: gnomeCustom@gfiamoncini.com/ui/bluetooth/indicator.js:102
-msgid "No paired devices"
-msgstr ""
-
-#: gnomeCustom@gfiamoncini.com/ui/bluetooth/indicator.js:118
+#: gnomeCustom@gfiamoncini.com/ui/bluetooth/indicator.js:120
 #, javascript-format
 msgid "Show hidden devices (%d)"
 msgstr ""
 
-#: gnomeCustom@gfiamoncini.com/ui/bluetooth/indicator.js:153
+#: gnomeCustom@gfiamoncini.com/ui/bluetooth/indicator.js:155
 msgid "Turn Bluetooth on or off"
 msgstr ""
 
-#: gnomeCustom@gfiamoncini.com/ui/bluetooth/indicator.js:166
+#: gnomeCustom@gfiamoncini.com/ui/bluetooth/indicator.js:168
 msgid "Bluetooth settings"
 msgstr ""
 
-#: gnomeCustom@gfiamoncini.com/ui/bluetooth/indicator.js:265
+#: gnomeCustom@gfiamoncini.com/ui/bluetooth/indicator.js:267
 msgid "connected"
 msgstr ""
 
-#: gnomeCustom@gfiamoncini.com/ui/bluetooth/indicator.js:266
+#: gnomeCustom@gfiamoncini.com/ui/bluetooth/indicator.js:268
 msgid "paired"
 msgstr ""
 
-#: gnomeCustom@gfiamoncini.com/ui/bluetooth/indicator.js:267
+#: gnomeCustom@gfiamoncini.com/ui/bluetooth/indicator.js:269
 msgid "connecting…"
 msgstr ""
 
-#: gnomeCustom@gfiamoncini.com/ui/bluetooth/indicator.js:268
+#: gnomeCustom@gfiamoncini.com/ui/bluetooth/indicator.js:270
 msgid "disconnecting…"
 msgstr ""
 
 #: gnomeCustom@gfiamoncini.com/ui/bluetooth/indicator.js:282
+msgid "Rename this device"
+msgstr ""
+
+#: gnomeCustom@gfiamoncini.com/ui/bluetooth/indicator.js:284
 msgid "Hide this device from the card"
 msgstr ""
 
@@ -1406,13 +1434,24 @@ msgstr ""
 msgid "JSON snapshot used by “Undo last import”. Not meant to be edited."
 msgstr ""
 
-#: gnomeCustom@gfiamoncini.com/schemas/org.gnome.shell.extensions.gnomecustom.gschema.xml:135
+#: gnomeCustom@gfiamoncini.com/schemas/org.gnome.shell.extensions.gnomecustom.gschema.xml:136
+msgid "Where the preferences window opens"
+msgstr ""
+
+#: gnomeCustom@gfiamoncini.com/schemas/org.gnome.shell.extensions.gnomecustom.gschema.xml:137
+msgid ""
+"Set by the extension right before it opens the preferences: a page name, "
+"optionally followed by a colon and an item. The window goes there and clears "
+"it. Not meant to be edited."
+msgstr ""
+
+#: gnomeCustom@gfiamoncini.com/schemas/org.gnome.shell.extensions.gnomecustom.gschema.xml:144
 msgid ""
 "Writes a warning when an original extension competes with an enabled module "
 "for the same feature."
 msgstr ""
 
-#: gnomeCustom@gfiamoncini.com/schemas/org.gnome.shell.extensions.gnomecustom.gschema.xml:141
+#: gnomeCustom@gfiamoncini.com/schemas/org.gnome.shell.extensions.gnomecustom.gschema.xml:150
 msgid ""
 "On disable, checks for leftover signals, patches and timers and reports what "
 "remained. Intended for development."
@@ -1964,23 +2003,33 @@ msgstr ""
 msgid "Bluetooth addresses. They stay paired in the system."
 msgstr ""
 
-#: gnomeCustom@gfiamoncini.com/schemas/org.gnome.shell.extensions.gnomecustom.bluetooth.gschema.xml:42
+#: gnomeCustom@gfiamoncini.com/schemas/org.gnome.shell.extensions.gnomecustom.bluetooth.gschema.xml:43
+msgid "Names shown for the devices"
+msgstr ""
+
+#: gnomeCustom@gfiamoncini.com/schemas/org.gnome.shell.extensions.gnomecustom.bluetooth.gschema.xml:44
+msgid ""
+"Bluetooth address to the name shown in the card. The system keeps its own "
+"name; a device without an entry shows that one."
+msgstr ""
+
+#: gnomeCustom@gfiamoncini.com/schemas/org.gnome.shell.extensions.gnomecustom.bluetooth.gschema.xml:50
 msgid "Low battery percentage"
 msgstr ""
 
-#: gnomeCustom@gfiamoncini.com/schemas/org.gnome.shell.extensions.gnomecustom.bluetooth.gschema.xml:43
+#: gnomeCustom@gfiamoncini.com/schemas/org.gnome.shell.extensions.gnomecustom.bluetooth.gschema.xml:51
 msgid ""
 "At or below this battery level a device is shown in red. 0 turns the warning "
 "off."
 msgstr ""
 
-#: gnomeCustom@gfiamoncini.com/schemas/org.gnome.shell.extensions.gnomecustom.bluetooth.gschema.xml:50
+#: gnomeCustom@gfiamoncini.com/schemas/org.gnome.shell.extensions.gnomecustom.bluetooth.gschema.xml:58
 #: gnomeCustom@gfiamoncini.com/schemas/org.gnome.shell.extensions.gnomecustom.weather.gschema.xml:54
 #: gnomeCustom@gfiamoncini.com/schemas/org.gnome.shell.extensions.gnomecustom.updates.gschema.xml:32
 msgid "Show the detailed card"
 msgstr ""
 
-#: gnomeCustom@gfiamoncini.com/schemas/org.gnome.shell.extensions.gnomecustom.bluetooth.gschema.xml:51
+#: gnomeCustom@gfiamoncini.com/schemas/org.gnome.shell.extensions.gnomecustom.bluetooth.gschema.xml:59
 msgid "Off shows only the connected devices; on lists every paired one."
 msgstr ""
 
@@ -2962,7 +3011,7 @@ msgstr ""
 msgid "Now playing"
 msgstr ""
 
-#: gnomeCustom@gfiamoncini.com/prefs/layout.js:81
+#: gnomeCustom@gfiamoncini.com/prefs/layout.js:84
 msgid "Search settings"
 msgstr ""
 
@@ -3272,23 +3321,23 @@ msgstr ""
 msgid "7 days"
 msgstr ""
 
-#: gnomeCustom@gfiamoncini.com/lib/ai-usage.js:313
+#: gnomeCustom@gfiamoncini.com/lib/ai-usage.js:331
 #, javascript-format
 msgid "reset at %s"
 msgstr ""
 
-#: gnomeCustom@gfiamoncini.com/lib/ai-usage.js:314
+#: gnomeCustom@gfiamoncini.com/lib/ai-usage.js:332
 #, javascript-format
 msgid "reset on %s at %s"
 msgstr ""
 
-#: gnomeCustom@gfiamoncini.com/lib/ai-usage.js:323
-#: gnomeCustom@gfiamoncini.com/lib/ai-usage.js:329
+#: gnomeCustom@gfiamoncini.com/lib/ai-usage.js:341
+#: gnomeCustom@gfiamoncini.com/lib/ai-usage.js:347
 #, javascript-format
 msgid "resets in %s"
 msgstr ""
 
-#: gnomeCustom@gfiamoncini.com/lib/ai-usage.js:328
+#: gnomeCustom@gfiamoncini.com/lib/ai-usage.js:346
 #, javascript-format
 msgid "resets in %s, at %s"
 msgstr ""

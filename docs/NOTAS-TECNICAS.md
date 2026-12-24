@@ -134,3 +134,13 @@ arquivo estável funciona: `unload`, reescrever o mesmo caminho, `load`. Referê
   (`services/system/app-theme.js`) **não** é desfeito no `disable()`.
 - Testes de `AppThemeService` precisam receber um `tweaks` falso: o padrão mexe nos
   arquivos reais do usuário (VS Code, Obsidian, GitHub Desktop).
+- `openPreferences()` **não escolhe a página**, e com a janela já aberta o serviço
+  `org.gnome.Shell.Extensions` recusa abrir outra (`Already showing a prefs dialog`, que o
+  Shell loga como CRITICAL) sem trazê-la para a frente. Para abrir num lugar, a extensão
+  grava `preferences-target` antes de pedir a janela, e as preferências seguem a chave ao
+  abrir e enquanto estão abertas (`followPrefsTarget`). O `changed::` precisa estar ligado
+  **antes** da primeira leitura da chave, senão o GSettings não avisa.
+- Foco dado a um campo antes do primeiro layout (no `map` da janela que abre) não rola a
+  página até ele: o `Gtk.Viewport` calcula com o campo ainda sem tamanho. Rolar com
+  `viewport.scroll_to(campo, null)` num tick callback que espera `get_height() > 0`
+  (`BluetoothPage._focusRow`).

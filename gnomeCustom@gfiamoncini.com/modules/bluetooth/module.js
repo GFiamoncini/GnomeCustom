@@ -10,12 +10,17 @@
  * conecta ou desconecta; o ✕ o esconde do card (`hidden-devices`). Bateria no
  * limite ou abaixo fica em vermelho.
  *
+ * O lápis dá ao dispositivo um apelido que só o card mostra (`device-names`, do
+ * WinDock, 2026-11-23): abre as preferências na página do Bluetooth com o campo
+ * dele em foco, pelo `preferences-target` (lib/prefs-target.js).
+ *
  * Desenho original do usuário em 2026-09-10 (ROADMAP, Fase 3), revisto em
  * 2026-09-16 pelo WinDock. Reimplementação independente (LICENSE-AUDIT.md §4).
  */
 
 import {Module} from '../../core/module.js';
-import {toggleHidden, visibleDevices} from '../../lib/bluetooth.js';
+import {applyNames, toggleHidden, visibleDevices} from '../../lib/bluetooth.js';
+import {formatPrefsTarget} from '../../lib/prefs-target.js';
 import {BluetoothIndicator} from '../../ui/bluetooth/indicator.js';
 
 const ROLE = 'gnomecustom-bluetooth';
@@ -44,7 +49,8 @@ export class BluetoothModule extends Module {
         this._createIndicator();
 
         this.signals.connectSetting(this._settings, 'panel-position', () => this._recreate());
-        for (const key of ['low-battery-threshold', 'hidden-devices', 'hide-when-disconnected', 'show-battery', 'expanded'])
+        for (const key of ['low-battery-threshold', 'hidden-devices', 'device-names', 'hide-when-disconnected',
+            'show-battery', 'expanded'])
             this.signals.connectSetting(this._settings, key, () => this._sync());
 
         this._unsubscribe = this._bluetooth.onChanged(() => this._sync());
@@ -69,6 +75,7 @@ export class BluetoothModule extends Module {
             onToggle: (path, connect) => this._toggle(path, connect),
             onPower: powered => this._setPowered(powered),
             onHide: address => this._setHidden(address, true),
+            onRename: address => this._rename(address),
             onShowHidden: () => this._settings.set_strv('hidden-devices', []),
             onSettings: () => this._apps.launchSettingsPanel('bluetooth'),
             onToggleExpanded: () => this._settings.set_boolean('expanded',
@@ -99,9 +106,12 @@ export class BluetoothModule extends Module {
             return;
 
         const hidden = this._settings.get_strv('hidden-devices');
-        const devices = visibleDevices(this._bluetooth.devices, hidden);
+        // O apelido antes da ordem: o card fica em ordem pelo nome que se lê.
+        const all = applyNames(this._bluetooth.devices,
+            this._settings.get_value('device-names').deepUnpack());
+        const devices = visibleDevices(all, hidden);
         const adapter = this._bluetooth.adapter;
-        const hiddenCount = this._bluetooth.devices
+        const hiddenCount = all
             .filter(device => device.paired && hidden.includes(device.address)).length;
 
         this._indicator.update({
@@ -137,6 +147,21 @@ export class BluetoothModule extends Module {
             this._settings?.set_strv('hidden-devices', toggleHidden(current, address, hide));
             return false;
         }, {label: 'bluetooth-hide'});
+    }
+
+    /**
+     * O lápis: as preferências na lista de nomes, com o campo deste dispositivo em
+     * foco. O apelido é editado lá, como no WinDock, onde a mesma lista tem também
+     * os escondidos.
+     */
+    _rename(address) {
+        this._indicator?.menu.close();
+        this.settings.base.set_string('preferences-target', formatPrefsTarget('bluetooth', address));
+        try {
+            this.ctx.extension.openPreferences();
+        } catch (e) {
+            this.log.warn(`não foi possível abrir as preferências: ${e.message}`);
+        }
     }
 
     async _setPowered(powered) {

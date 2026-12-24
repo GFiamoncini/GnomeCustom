@@ -553,3 +553,59 @@ passado continuava com a porcentagem antiga e "zera agora".
 - Do mesmo commit do WinDock que **não** veio: perguntar de novo assim que a data do
   `.credentials.json` muda. O resto da leitura dessa rodada (papel de parede por pasta,
   abrir flutuando, histórico da bateria) ficou só avaliado, a pedido.
+
+
+## WinDock de 23/11 a 18/12 — apelido do Bluetooth e relógio que volta (2026-12-24)
+
+Pedido: aplicar o que entrou no WinDock desde a última leitura (`87f7e30`). Lido até o
+`c5ec13d` (18/12), 13 commits.
+
+**Apelido dos dispositivos Bluetooth** (WinDock `450799b`). Lá o cartão mostrava
+"X11mouse2" e "AULA-F99Pro 5.0", os nomes que o aparelho grava.
+
+- `bluetooth/device-names` (a{ss}): endereço → apelido, que só o cartão mostra; o BlueZ fica
+  com o nome dele. A chave é o endereço, a mesma do `hidden-devices` (o WinDock usa o nome
+  do Windows nas duas, e por isso dois aparelhos de mesmo nome dividem o apelido; aqui não).
+- No cartão, o lápis ao lado do ✕ abre as preferências na página Bluetooth, em **Nomes dos
+  dispositivos**, com o campo daquele aparelho em foco e a página rolada até ele. A lista
+  vem do BlueZ ao abrir a janela (`readDevices`) e tem todos os pareados, inclusive os
+  escondidos. Grava a cada tecla; vazio volta ao nome do sistema.
+- O lápis e o ✕ agora aparecem **no lugar** do estado escrito ("conectado"), e não ao lado:
+  o cartão tem 300 px fixos, e com dois botões reservados o nome ficava "Attack Shark…".
+  Com eles sobrepostos ao estado, o nome ganhou espaço em relação a antes.
+- Abrir as preferências numa página: o serviço do GNOME não passa a página adiante e, com a
+  janela já aberta, recusa abrir outra ("Already showing a prefs dialog"). O destino vai
+  pela chave `preferences-target` (`lib/prefs-target.js`, `followPrefsTarget` em
+  `prefs/layout.js`): a extensão grava antes de pedir a janela, e as preferências vão até lá
+  ao abrir, ou na hora se já estavam abertas, e esvaziam a chave. Fica de fora do backup da
+  migração.
+- Conferido no Shell isolado, com um BlueZ falso num barramento de sistema próprio
+  (TESTE-ISOLADO.md) e a configuração dele: apelido no cartão e em ordem por ele, lápis
+  abrindo as preferências no campo certo com a janela fechada e com ela aberta noutra
+  página, digitar mudando o cartão na hora, ✕ escondendo; 0 JS ERROR.
+
+**Cota de IA parada depois de adiantar a data** (WinDock `e8d7c8c`). Lá a data foi a janeiro
+por 18 minutos e voltou; a leitura e a espera do 429, datadas em janeiro, seguraram a cota
+até janeiro.
+
+- `settleClock()` em `lib/ai-usage.js`: leitura nunca é do futuro (vira "agora"), e espera
+  além do teto do `Retry-After` (2 h) é esquecida. O serviço aplica a cada leitura.
+- A busca de atualizações tinha o mesmo defeito: `nextCheckDelay()` contava da última
+  busca, e uma última no futuro adiava a próxima até a data falsa. Agora busca logo.
+- Testes: as duas regras e o serviço voltando a perguntar depois que a data volta; sem as
+  correções, a busca ficava para daqui a 30 dias e a cota não perguntava mais.
+
+**Do WinDock que não veio, e por quê:**
+
+| Commit | O quê | Por que não |
+|---|---|---|
+| `c834cc9` | Notificação do Defender abria o Explorer | do Windows; as notificações aqui são do próprio GNOME |
+| `f2eff31`, `ea97294`, `ab141f4`, `3cbe822` | Ferramentas em segundo plano no cartão da chave de boca | não há cartão de ferramentas aqui; o caso era o `git_update.ps1` dele, de Windows |
+| `8d97814` | Bandeja recebendo os ícones direto dos programas | do Windows (Shell_TrayWnd); o GNOME não tem bandeja |
+| `16cbdc6`, `432fda6`, `c5ec13d` | Faixa da dock (AppBar) com o explorer | do Windows; aqui a dock reserva o espaço por struts |
+| `a474ab3`, `5e5d6d9` | Renomear um fixado; quadrado preto no app do Chrome; a busca achando pelo nome antigo | a dock daqui é a do GNOME: o nome vem do `.desktop`, e não há ícones desenhados nem busca própria |
+
+**Achado de carona, não corrigido:** ao encerrar o Shell, `trackIslands`
+(`services/shell/panel.js`) loga ~20 "St.BoxLayout has been already disposed": o
+`child-removed` da barra chega com os filhos já descartados. Só na saída, desde as ilhas
+partidas (`f4a5757`).

@@ -61,4 +61,6 @@ GJS 1.88, GTK 4.22, libadwaita 1.9, Wayland.
 Rádio e conectar/desconectar do Bluetooth, o PiP do Firefox na visão geral, e o ícone de
 atualizações sumindo depois de atualizar pelo Software (e o aviso de reinício). Da rodada
 de 2026-10-07: o cartão compacto do Bluetooth e a barra em ilhas com janela maximizada.
+Da de 2026-12-24: o apelido do Bluetooth com os aparelhos reais (o ensaio usou um BlueZ
+falso) e a cota e as atualizações depois de o relógio voltar.
 Pedir ao usuário para testar em vez de afirmar que funcionam.

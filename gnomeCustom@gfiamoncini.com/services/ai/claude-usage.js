@@ -26,7 +26,7 @@ import Soup from 'gi://Soup?version=3.0';
 import {
     DEFAULT_ACCOUNT_ID, FRESH_SECONDS, OAUTH_BETA, State, USAGE_URL,
     accountId, chooseProfiles, identityPaths, parseCredentials, parseIdentity,
-    currentGauges, parseUsage, retryAfterSeconds, sortAccountIds,
+    currentGauges, parseUsage, retryAfterSeconds, settleClock, sortAccountIds,
 } from '../../lib/ai-usage.js';
 
 /**
@@ -177,6 +177,8 @@ export class ClaudeUsageService {
             this._states.set(profile.id, state);
         }
         const now = this._now();
+        // O relógio pode ter voltado desde a última vez (data adiantada e desfeita).
+        Object.assign(state, settleClock(state, now));
 
         if (state.last) {
             if (!force && now - state.readAt < FRESH_SECONDS * 1000)

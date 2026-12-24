@@ -111,7 +111,7 @@ const Migration = await import(`../${UUID}/lib/migration/importers.js`);
 const MigrationApply = await import(`../${UUID}/lib/migration/apply.js`);
 const {TILING_ACTIONS} = await import(`../${UUID}/lib/tiling/actions.js`);
 const {AdvancedPage} = await import(`../${UUID}/prefs/pages/advanced.js`);
-const {buildSidebarWindow} = await import(`../${UUID}/prefs/layout.js`);
+const {buildSidebarWindow, followPrefsTarget} = await import(`../${UUID}/prefs/layout.js`);
 const {MODULES_INFO} = await import(`../${UUID}/lib/modules-info.js`);
 
 /** Abre qualquer esquema nosso, '' = base, no backend em memória. */
@@ -124,6 +124,21 @@ function childSettings(name) {
         throw new Error(`esquema filho não encontrado: ${name}`);
     return new Gio.Settings({settings_schema: childSchema});
 }
+
+/**
+ * Aparelhos falsos no formato de `readDevices`: a página do Bluetooth nunca
+ * pergunta ao BlueZ da máquina durante o teste.
+ */
+const FAKE_DEVICES = [
+    {path: '/m', address: 'AA:00:00:00:00:01', name: 'X11mouse2', icon: 'input-mouse-symbolic',
+        paired: true, connected: true, battery: 80},
+    {path: '/k', address: 'AA:00:00:00:00:02', name: 'AULA-F99Pro 5.0', icon: 'input-keyboard-symbolic',
+        paired: true, connected: false, battery: null},
+    {path: '/v', address: 'AA:00:00:00:00:03', name: 'Do vizinho', icon: 'phone-symbolic',
+        paired: false, connected: false, battery: null},
+];
+const fakeDevices = async () => FAKE_DEVICES;
+const noDevices = async () => [];
 
 let general = null;
 let advanced = null;
@@ -438,7 +453,7 @@ step('DockPage liga as linhas às chaves do dock', () => {
 
 step('BluetoothPage liga o limite de bateria à chave', () => {
     const settings = childSettings('bluetooth');
-    const page = new BluetoothPage(settings, _);
+    const page = new BluetoothPage(settings, _, {devices: noDevices});
 
     const spin = descendants(page).find(w => w instanceof Adw.SpinRow);
     if (!spin)
@@ -450,6 +465,55 @@ step('BluetoothPage liga o limite de bateria à chave', () => {
     if (spin.value !== 35)
         throw new Error('a linha não acompanhou a chave');
     settings.reset('low-battery-threshold');
+});
+
+await asyncStep('BluetoothPage: um campo por pareado; digitar grava o apelido, vazio apaga', async () => {
+    const settings = childSettings('bluetooth');
+    settings.set_value('device-names', new GLib.Variant('a{ss}', {'AA:00:00:00:00:02': 'Teclado'}));
+    const page = new BluetoothPage(settings, _, {devices: fakeDevices});
+    // O lápis pode chegar antes da lista: o pedido espera por ela.
+    page.focusItem('AA:00:00:00:00:01');
+    if (page._pendingFocus !== 'AA:00:00:00:00:01')
+        throw new Error('o foco pedido antes da lista deveria ficar guardado');
+    await page.namesLoaded;
+    if (page._pendingFocus !== null)
+        throw new Error('com a lista montada, o foco pedido deveria ter sido atendido');
+
+    const rows = descendants(page).filter(w => w instanceof Adw.EntryRow);
+    const titles = rows.map(row => row.title);
+    if (JSON.stringify(titles) !== JSON.stringify(['AULA-F99Pro 5.0', 'X11mouse2']))
+        throw new Error(`esperava os dois pareados, em ordem, achei ${titles}`);
+    if (rows[0].text !== 'Teclado' || rows[1].text !== '')
+        throw new Error('o campo deveria trazer o apelido gravado');
+
+    rows[1].text = 'Attack Shark X11 ';
+    let names = settings.get_value('device-names').deepUnpack();
+    if (names['AA:00:00:00:00:01'] !== 'Attack Shark X11')
+        throw new Error(`digitar deveria gravar o apelido sem o espaço do fim: ${JSON.stringify(names)}`);
+    rows[0].text = '';
+    names = settings.get_value('device-names').deepUnpack();
+    if ('AA:00:00:00:00:02' in names)
+        throw new Error('apagar o campo deveria voltar ao nome do sistema');
+    settings.reset('device-names');
+});
+
+await asyncStep('BluetoothPage: sem pareados e sem BlueZ, a lista de nomes avisa', async () => {
+    const hasInfo = (page, title) =>
+        descendants(page).some(w => w instanceof Adw.ActionRow && w.title === title);
+
+    const empty = new BluetoothPage(childSettings('bluetooth'), _, {devices: noDevices});
+    await empty.namesLoaded;
+    if (!hasInfo(empty, 'No paired devices'))
+        throw new Error('sem pareados deveria avisar');
+
+    const broken = new BluetoothPage(childSettings('bluetooth'), _, {
+        devices: async () => {
+            throw new Error('org.bluez não está no barramento (esperado neste teste)');
+        },
+    });
+    await broken.namesLoaded;
+    if (!hasInfo(broken, 'Bluetooth is not available'))
+        throw new Error('sem BlueZ deveria avisar');
 });
 
 step('MediaPage traz o Spotify ligado e acompanha a chave', () => {
@@ -910,7 +974,7 @@ step('as páginas podem entrar em uma janela de preferências', () => {
     window.add(new ThemePage(childSettings('theme'), _));
     window.add(new PanelPage(childSettings('panel'), _));
     window.add(new MenuPage(childSettings('menu'), _));
-    window.add(new BluetoothPage(childSettings('bluetooth'), _));
+    window.add(new BluetoothPage(childSettings('bluetooth'), _, {devices: noDevices}));
     window.add(new MediaPage(childSettings('media'), _));
     window.add(new DockPage(childSettings('dock'), _));
     window.add(new OverviewPage(childSettings('overview'), _));
@@ -924,7 +988,7 @@ step('menu lateral: uma linha por página, escolher mostra a página, busca filt
     const window = new Adw.PreferencesWindow();
     const pages = [
         new ThemePage(childSettings('theme'), _),
-        new BluetoothPage(childSettings('bluetooth'), _),
+        new BluetoothPage(childSettings('bluetooth'), _, {devices: noDevices}),
         new MediaPage(childSettings('media'), _),
     ];
     const {split, list, stack, search, select} = buildSidebarWindow(window, pages, _);
@@ -957,6 +1021,39 @@ step('menu lateral: uma linha por página, escolher mostra a página, busca filt
     list.invalidate_filter();
     if (rows.some(row => !row.get_child_visible()))
         throw new Error('busca vazia deveria mostrar todas');
+    window.destroy();
+});
+
+await asyncStep('menu lateral: o preferences-target leva à página e ao campo, e se esvazia', async () => {
+    const window = new Adw.PreferencesWindow();
+    const bluetooth = new BluetoothPage(childSettings('bluetooth'), _, {devices: fakeDevices});
+    const pages = [new ThemePage(childSettings('theme'), _), bluetooth, new MediaPage(childSettings('media'), _)];
+    const {list, stack, select, showPage} = buildSidebarWindow(window, pages, _);
+    await bluetooth.namesLoaded;
+
+    if (showPage('não-existe'))
+        throw new Error('página desconhecida não deveria ser achada');
+
+    // Ao abrir: o lápis gravou antes de pedir a janela.
+    settings.set_string('preferences-target', 'bluetooth:AA:00:00:00:00:02');
+    const unfollow = followPrefsTarget(settings, showPage);
+    if (stack.visible_child !== bluetooth)
+        throw new Error('a janela deveria abrir na página do Bluetooth');
+    if (settings.get_string('preferences-target') !== '')
+        throw new Error('o destino deveria ser consumido');
+
+    // Com a janela aberta: o serviço do GNOME não abre outra, a chave é o caminho.
+    select(list.get_row_at_index(0));
+    settings.set_string('preferences-target', 'bluetooth:AA:00:00:00:00:01');
+    if (stack.visible_child !== bluetooth || settings.get_string('preferences-target') !== '')
+        throw new Error('com a janela aberta, a mudança da chave deveria levar à página');
+
+    unfollow();
+    select(list.get_row_at_index(0));
+    settings.set_string('preferences-target', 'bluetooth');
+    if (stack.visible_child === bluetooth)
+        throw new Error('desligado, o acompanhamento não deveria mais mexer na janela');
+    settings.reset('preferences-target');
     window.destroy();
 });
 

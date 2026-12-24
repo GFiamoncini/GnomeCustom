@@ -155,6 +155,10 @@ export function summarize(updates) {
  * conta a partir da última verificação, e não do momento da mudança: trocar 6 h
  * por 2 h cinco horas depois verifica já.
  *
+ * A última no futuro é o relógio que voltou (a data adiantada e desfeita, como
+ * no WinDock em 2026-12-02): contar dela adiaria a busca até a data falsa
+ * chegar, então verifica logo, como se nunca tivesse verificado.
+ *
  * @param {?number} lastMs quando foi a última (null: nunca)
  * @param {number} hours intervalo
  * @param {number} nowMs
@@ -163,7 +167,7 @@ export function summarize(updates) {
  */
 export function nextCheckDelay(lastMs, hours, nowMs, soonMs = 0) {
     const interval = Math.max(1, hours) * 60 * 60 * 1000;
-    if (!Number.isFinite(lastMs))
+    if (!Number.isFinite(lastMs) || lastMs > nowMs)
         return soonMs;
     return Math.max(soonMs, lastMs + interval - nowMs);
 }

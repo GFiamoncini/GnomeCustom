@@ -122,8 +122,48 @@ export function devicesFromState(state) {
 }
 
 /**
+ * Põe o apelido que o usuário deu (`device-names`) no lugar do nome do sistema,
+ * como o WinDock (pedido de 2026-11-23: "X11mouse2" e "AULA-F99Pro 5.0" no card).
+ * O apelido só existe aqui: o BlueZ continua com o nome dele, guardado em
+ * `systemName`. A chave é o endereço, a mesma do `hidden-devices`, então
+ * esconder e renomear andam juntos.
+ *
+ * @param {object[]} devices
+ * @param {Object<string, string>} [names] endereço → apelido
+ * @returns {object[]} cópias, com `name` (o que se mostra) e `systemName`
+ */
+export function applyNames(devices, names = {}) {
+    return devices.map(device => {
+        const nickname = String(names[device.address] ?? '').trim();
+        return {...device, name: nickname || device.name, systemName: device.name};
+    });
+}
+
+/**
+ * Grava ou apaga o apelido de um endereço. Vazio, ou só espaços, volta ao nome
+ * do sistema.
+ *
+ * @param {Object<string, string>} names endereço → apelido
+ * @param {string} address
+ * @param {?string} nickname
+ * @returns {Object<string, string>} mapa novo
+ */
+export function setDeviceName(names, address, nickname) {
+    const next = {...names};
+    if (!address)
+        return next;
+    const text = String(nickname ?? '').trim();
+    if (text)
+        next[address] = text;
+    else
+        delete next[address];
+    return next;
+}
+
+/**
  * Dispositivos do card, como no WinDock: todos os pareados, conectados primeiro
- * e depois por nome, menos os que o usuário escondeu pelo ✕.
+ * e depois por nome, menos os que o usuário escondeu pelo ✕. Com os apelidos já
+ * aplicados, a ordem é a do nome que se lê.
  *
  * @param {object[]} devices
  * @param {string[]} [hidden] endereços escondidos

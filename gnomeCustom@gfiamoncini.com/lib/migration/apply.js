@@ -26,8 +26,12 @@ export const OUR_SCHEMAS = Object.freeze([
     'overview', 'animation', 'tiling', 'tiling.keybindings',
 ]);
 
-/** Chaves do esquema base que nunca entram no backup (estado da própria migração). */
-const BACKUP_EXCLUDED = new Set(['migration-backup', 'migration-version']);
+/**
+ * Chaves do esquema base que nunca entram no backup: o estado da própria
+ * migração e o destino de passagem das preferências, que desfazer não deve
+ * regravar.
+ */
+const BACKUP_EXCLUDED = new Set(['migration-backup', 'migration-version', 'preferences-target']);
 
 /** Diretórios onde uma extensão pode estar instalada. */
 function extensionDirs(uuid) {

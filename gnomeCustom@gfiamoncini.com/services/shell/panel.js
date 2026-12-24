@@ -121,7 +121,13 @@ export class ShellPanelService {
 
         let current = [...breaks];
         const watched = new Map();   // ator -> [ids de sinais]
-        const boxIds = [];
+        // As caixas da barra enquanto existem, com os sinais de cada uma. Ao
+        // encerrar o Shell elas são destruídas uma a uma, e o `child-removed` de
+        // uma chegava com outra já descartada (~20 CRITICAL "has been already
+        // disposed" a cada saída). O `destroy` chega antes de os filhos saírem:
+        // a caixa deixa de ser lida a tempo, e os sinais dela, que morrem junto,
+        // não são desligados de novo no `undo`.
+        const boxes = new Map();     // caixa -> [ids de sinais]
 
         const roleOf = container => {
             for (const [role, indicator] of Object.entries(Main.panel.statusArea)) {
@@ -139,9 +145,8 @@ export class ShellPanelService {
             ]);
         };
         const refresh = () => {
-            for (const box of BOXES) {
-                const actor = Main.panel[`_${box}Box`];
-                const children = actor?.get_children() ?? [];
+            for (const actor of boxes.keys()) {
+                const children = actor.get_children();
                 const items = children.map(child => {
                     watch(child);
                     watch(child.child);
@@ -170,8 +175,11 @@ export class ShellPanelService {
             const actor = Main.panel[`_${box}Box`];
             if (!actor)
                 continue;
-            boxIds.push([actor, actor.connect('child-added', () => refresh())]);
-            boxIds.push([actor, actor.connect('child-removed', () => refresh())]);
+            boxes.set(actor, [
+                actor.connect('child-added', () => refresh()),
+                actor.connect('child-removed', () => refresh()),
+                actor.connect('destroy', () => boxes.delete(actor)),
+            ]);
         }
         refresh();
 
@@ -182,19 +190,18 @@ export class ShellPanelService {
                 refresh();
             },
             undo: () => {
-                for (const [actor, id] of boxIds)
-                    actor.disconnect(id);
-                for (const [actor, ids] of watched) {
+                for (const [actor, ids] of [...boxes, ...watched]) {
                     for (const id of ids)
                         actor.disconnect(id);
                 }
                 watched.clear();
-                for (const box of BOXES) {
-                    for (const child of Main.panel[`_${box}Box`]?.get_children() ?? []) {
+                for (const actor of boxes.keys()) {
+                    for (const child of actor.get_children()) {
                         for (const name of ISLAND_CLASSES)
                             child.remove_style_class_name(name);
                     }
                 }
+                boxes.clear();
                 if (this._islands === islands)
                     this._islands = null;
             },

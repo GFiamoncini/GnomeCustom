@@ -112,6 +112,11 @@ arquivo estável funciona: `unload`, reescrever o mesmo caminho, `load`. Referê
   `notify::visible` do ator. Esperando só o `shown`, nenhum app X11 aberto depois da
   extensão entrava no mosaico nem ganhava a borda de foco (2026-11-24, com o
   gnome-text-editor em `GDK_BACKEND=x11` e o GTerm em Avalonia; `services/shell/windows.js`).
+- **Ao encerrar o Shell**, as caixas da barra (`Main.panel._leftBox`, `_centerBox`,
+  `_rightBox`) são destruídas uma a uma, e o `child-removed` de uma chega com outra já
+  descartada. Quem relê as caixas a cada sinal precisa ouvir o `destroy` delas, que vem
+  antes de os filhos saírem, e parar de lê-las; senão são ~20 CRITICAL "has been already
+  disposed" por saída (`trackIslands`, corrigido em 2026-12-24).
 - **GNOME 50:** `PanelMenu.Button` abre o menu por `Clutter.ClickGesture` em vez de
   `vfunc_event`, e chamar `super.vfunc_event` lança "Class StWidget doesn't implement
   event" (ver `ui/media/indicator.js`).

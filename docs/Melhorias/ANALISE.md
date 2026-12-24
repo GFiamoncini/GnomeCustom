@@ -605,7 +605,10 @@ até janeiro.
 | `16cbdc6`, `432fda6`, `c5ec13d` | Faixa da dock (AppBar) com o explorer | do Windows; aqui a dock reserva o espaço por struts |
 | `a474ab3`, `5e5d6d9` | Renomear um fixado; quadrado preto no app do Chrome; a busca achando pelo nome antigo | a dock daqui é a do GNOME: o nome vem do `.desktop`, e não há ícones desenhados nem busca própria |
 
-**Achado de carona, não corrigido:** ao encerrar o Shell, `trackIslands`
-(`services/shell/panel.js`) loga ~20 "St.BoxLayout has been already disposed": o
-`child-removed` da barra chega com os filhos já descartados. Só na saída, desde as ilhas
-partidas (`f4a5757`).
+**Achado de carona:** ao encerrar o Shell, `trackIslands` (`services/shell/panel.js`)
+logava ~20 "St.BoxLayout has been already disposed", desde as ilhas partidas (`f4a5757`).
+As caixas da barra são destruídas uma a uma, e o `child-removed` de uma relia outra já
+descartada. Corrigido no mesmo dia, a pedido: cada caixa sai da lista no próprio
+`destroy`, que chega antes de os filhos saírem, e o `undo` não desliga de novo os sinais
+dela. No Shell isolado com a configuração dele (ilhas ligadas): 22 avisos na saída antes,
+0 depois; as ilhas iguais na foto, e remarcadas na hora quando o botão do Bluetooth some.

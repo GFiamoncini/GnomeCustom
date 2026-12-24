@@ -119,6 +119,34 @@ env WAYLAND_DISPLAY=ensaio google-chrome --user-data-dir=... --ozone-platform=wa
 - Para classificar, rodar o mesmo roteiro **sem** a extensão.
 - Prova de correção: remover a correção, repetir o roteiro e ver o defeito voltar.
 
+## Bluetooth falso e preferências dentro do ensaio
+
+O cartão do Bluetooth fala com o BlueZ **real**, e um clique numa linha conecta ou
+desconecta de verdade. Para exercitar o cartão sem esse risco (2026-12-24), o ensaio ganha
+um barramento de sistema próprio, com um BlueZ de mentira:
+
+```sh
+dbus-daemon --session --nofork --print-address=3 3>sysbus.addr &
+export DBUS_SYSTEM_BUS_ADDRESS=$(head -1 sysbus.addr)
+gjs -m bluez-falso.js &      # dono de org.bluez; só GetManagedObjects, sem Connect
+env -u DISPLAY -u XAUTHORITY WAYLAND_DISPLAY=ensaio-bt XDG_CONFIG_HOME=... \
+    dbus-run-session -- sh dentro.sh   # dentro: dconf load/write e exec env -u WAYLAND_DISPLAY gnome-shell --headless ...
+```
+
+- O BlueZ falso é um `Gio.DBusExportedObject` com a interface
+  `org.freedesktop.DBus.ObjectManager` em `/`, devolvendo adaptador, `Device1` e `Battery1`
+  num `(a{oa{sa{sv}}})`. Sem `Connect`/`Disconnect`, clicar numa linha só dá erro.
+- O Shell sobe sem `login1`, PolicyKit e GDM nesse barramento (só avisos no log), e sem
+  bateria nem rede na barra.
+- A janela de preferências é ativada pelo D-Bus, com o ambiente do `dbus-daemon` do ensaio:
+  o `WAYLAND_DISPLAY` do ensaio vai no `env` do `dbus-run-session`, senão ela abre na tela
+  real. O `gnome-shell` em si sobe com `env -u WAYLAND_DISPLAY`.
+- O **primeiro clique** depois de o Shell subir se perde, mesmo com um clique de aquecimento
+  antes; repetir o roteiro.
+- O `lib/compact-cards.js` deriva a folha compacta do `stylesheet.css`: com CSS novo, a
+  folha em `/run/user/1000/gnomecustom/generated.css` sai diferente mesmo com a configuração
+  real carregada. Guardar uma cópia antes e devolvê-la no fim.
+
 ## Cuidados
 
 - O barramento de **sistema** é o real: nunca clicar em linhas do card de Bluetooth num

@@ -7,16 +7,20 @@
  * Card no desenho do WinDock (app do próprio usuário, pedido de 2026-09-16):
  * cabeçalho com o interruptor do rádio; uma linha por dispositivo pareado, com
  * ponto verde (conectado) ou vazado (pareado), nome, bateria e o estado escrito;
- * ✕ ao passar o mouse esconde o dispositivo do card, sem despareá-lo; no rodapé,
- * as configurações de Bluetooth e, havendo escondidos, o link que os devolve.
+ * ✕ ao passar o mouse esconde o dispositivo do card, sem despareá-lo, e o lápis ao
+ * lado dele abre as preferências para dar um apelido (WinDock, 2026-11-23); no
+ * rodapé, as configurações de Bluetooth e, havendo escondidos, o link que os devolve.
  * As cores são as do tema do Shell, como o OSD e o menu rápido (pedido do
  * usuário, 2026-09-17).
  *
  * Na barra, o ícone de cada dispositivo conectado com a bateria; sem nenhum,
  * o ícone do Bluetooth.
  *
- * O ✕ é irmão do botão da linha, e não filho: um clique nele nunca pode chegar ao
- * botão que conecta e desconecta.
+ * O ✕ e o lápis são irmãos do botão da linha, e não filhos: um clique neles nunca
+ * pode chegar ao botão que conecta e desconecta. Ocupam o lugar do estado escrito
+ * ("conectado"), que some enquanto eles aparecem: o cartão tem largura fixa, e dois
+ * botões reservados ao lado do estado tiravam do nome o espaço que o apelido
+ * precisa.
  *
  * Reimplementação independente (LICENSE-AUDIT.md §4).
  */
@@ -47,15 +51,16 @@ export class BluetoothIndicator extends PanelMenu.Button {
      * @param {Function} options.onToggle (path, connect) => void
      * @param {Function} options.onPower (powered) => void
      * @param {Function} options.onHide (address) => void
+     * @param {Function} options.onRename (address) => void
      * @param {Function} options.onShowHidden () => void
      * @param {Function} options.onSettings () => void
      * @param {Function} options.onToggleExpanded a seta do rodapé: compacto ou detalhado
      */
-    constructor({gettext, onToggle, onPower, onHide, onShowHidden, onSettings, onToggleExpanded}) {
+    constructor({gettext, onToggle, onPower, onHide, onRename, onShowHidden, onSettings, onToggleExpanded}) {
         super(0.5, 'GnomeCustom Bluetooth', false);
 
         this._ = gettext;
-        this._callbacks = {onToggle, onPower, onHide, onShowHidden, onSettings, onToggleExpanded};
+        this._callbacks = {onToggle, onPower, onHide, onRename, onShowHidden, onSettings, onToggleExpanded};
 
         this._panelBox = new St.BoxLayout({style_class: 'gnomecustom-bt-panel'});
         this.add_child(this._panelBox);
@@ -259,8 +264,11 @@ export class BluetoothIndicator extends PanelMenu.Button {
             box.add_child(battery);
         }
 
+        main.set_child(box);
+        main.connect('clicked', () => this._callbacks.onToggle?.(device.path, !device.connected));
+
         const status = deviceStatus(device, busy);
-        box.add_child(new St.Label({
+        const statusLabel = new St.Label({
             text: {
                 connected: _('connected'),
                 paired: _('paired'),
@@ -268,31 +276,61 @@ export class BluetoothIndicator extends PanelMenu.Button {
                 disconnecting: _('disconnecting…'),
             }[status],
             style_class: `gnomecustom-bt-status ${status}`,
+            x_align: Clutter.ActorAlign.END,
             y_align: Clutter.ActorAlign.CENTER,
-        }));
+        });
 
-        main.set_child(box);
-        main.connect('clicked', () => this._callbacks.onToggle?.(device.path, !device.connected));
-
-        const hide = new St.Button({
-            style_class: 'gnomecustom-bt-hide',
-            can_focus: true,
+        // O estado e os botões um sobre o outro: a coluna fica com a largura do
+        // maior, e trocar um pelo outro não mexe no resto da linha.
+        const actionsBox = new St.BoxLayout({
+            x_align: Clutter.ActorAlign.END,
             y_align: Clutter.ActorAlign.CENTER,
             opacity: 0,
-            accessible_name: _('Hide this device from the card'),
-            child: new St.Icon({icon_name: 'window-close-symbolic', icon_size: scaled(12)}),
         });
-        hide.connect('clicked', () => this._callbacks.onHide?.(device.address));
-        const syncHide = () => {
-            hide.opacity = row.hover || hide.has_key_focus() ? 255 : 0;
+        const actions = [
+            this._rowAction('document-edit-symbolic', _('Rename this device'),
+                () => this._callbacks.onRename?.(device.address)),
+            this._rowAction('window-close-symbolic', _('Hide this device from the card'),
+                () => this._callbacks.onHide?.(device.address)),
+        ];
+        for (const action of actions)
+            actionsBox.add_child(action);
+
+        const tail = new St.Widget({
+            layout_manager: new Clutter.BinLayout(),
+            y_align: Clutter.ActorAlign.CENTER,
+        });
+        tail.add_child(statusLabel);
+        tail.add_child(actionsBox);
+
+        // Os botões só aparecem com o mouse na linha, ou com o foco do teclado num
+        // deles, para a lista ficar limpa.
+        const syncActions = () => {
+            const shown = row.hover || actions.some(action => action.has_key_focus());
+            actionsBox.opacity = shown ? 255 : 0;
+            statusLabel.opacity = shown ? 0 : 255;
         };
-        row.connect('notify::hover', syncHide);
-        hide.connect('key-focus-in', syncHide);
-        hide.connect('key-focus-out', syncHide);
+        row.connect('notify::hover', syncActions);
+        for (const action of actions) {
+            action.connect('key-focus-in', syncActions);
+            action.connect('key-focus-out', syncActions);
+        }
 
         row.add_child(main);
-        row.add_child(hide);
+        row.add_child(tail);
         return row;
+    }
+
+    _rowAction(iconName, accessibleName, onClick) {
+        const button = new St.Button({
+            style_class: 'gnomecustom-bt-action',
+            can_focus: true,
+            y_align: Clutter.ActorAlign.CENTER,
+            accessible_name: accessibleName,
+            child: new St.Icon({icon_name: iconName, icon_size: scaled(12)}),
+        });
+        button.connect('clicked', onClick);
+        return button;
     }
 
     destroy() {

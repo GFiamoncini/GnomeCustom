@@ -36,6 +36,14 @@
       <summary>Devices left out of the card</summary>
       <description>Bluetooth addresses. They stay paired in the system.</description>
     </key>
+    <!-- Apelido que só o card mostra, como no WinDock (2026-11-23). A chave é o
+         endereço, a mesma de hidden-devices; o BlueZ fica com o nome dele. -->
+    <key name="device-names" type="a{ss}">
+      <default>{}</default>
+      <summary>Names shown for the devices</summary>
+      <description>Bluetooth address to the name shown in the card. The system keeps
+      its own name; a device without an entry shows that one.</description>
+    </key>
     <key name="low-battery-threshold" type="u">
       <default>20</default>
       <range min="0" max="100"/>

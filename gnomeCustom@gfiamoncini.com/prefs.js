@@ -31,7 +31,7 @@ import {AnimationPage} from './prefs/pages/animation.js';
 import {TilingPage} from './prefs/pages/tiling.js';
 import {MigrationPage} from './prefs/pages/migration.js';
 import {AdvancedPage} from './prefs/pages/advanced.js';
-import {buildSidebarWindow} from './prefs/layout.js';
+import {buildSidebarWindow, followPrefsTarget} from './prefs/layout.js';
 
 export default class GnomeCustomPreferences extends ExtensionPreferences {
     fillPreferencesWindow(window) {
@@ -47,7 +47,7 @@ export default class GnomeCustomPreferences extends ExtensionPreferences {
             shell.get_strv('enabled-extensions').includes(uuid);
 
         // Menu lateral no lugar das abas: com doze páginas os títulos eram cortados.
-        buildSidebarWindow(window, [
+        const {showPage} = buildSidebarWindow(window, [
             new GeneralPage(settings, _, {openSettings, isEnabled}),
             new ThemePage(child('theme'), _, {volumeSettings: child('volume')}),
             new PanelPage(child('panel'), _),
@@ -66,6 +66,13 @@ export default class GnomeCustomPreferences extends ExtensionPreferences {
             new MigrationPage(openSettings, _, {isEnabled}),
             new AdvancedPage(settings, this.metadata, _),
         ], _);
+
+        // O lápis do Bluetooth abre a janela numa página e num item.
+        const unfollow = followPrefsTarget(settings, showPage);
+        window.connect('close-request', () => {
+            unfollow();
+            return false;
+        });
 
         window.set_default_size(980, 720);
     }

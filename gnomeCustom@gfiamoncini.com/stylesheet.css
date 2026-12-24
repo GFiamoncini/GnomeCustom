@@ -372,20 +372,22 @@
 .gnomecustom-bt-status {
     font-size: 0.9em;
     color: rgba(157, 157, 157, 1);
+    padding-right: 6px;
 }
 
 .gnomecustom-bt-status.connected {
     color: #6ccb5f;
 }
 
-.gnomecustom-bt-hide {
+/* O lápis (apelido) e o ✕ (esconder) de cada linha. */
+.gnomecustom-bt-action {
     padding: 4px 6px;
     margin-right: 2px;
     border-radius: 6px;
 }
 
-.gnomecustom-bt-hide:hover,
-.gnomecustom-bt-hide:focus {
+.gnomecustom-bt-action:hover,
+.gnomecustom-bt-action:focus {
     background-color: rgba(127, 127, 127, 0.25);
 }
 

@@ -32,6 +32,43 @@ function isCancelled(error) {
     return error?.matches?.(Gio.IOErrorEnum, Gio.IOErrorEnum.CANCELLED) ?? false;
 }
 
+/**
+ * Tudo o que o BlueZ conhece agora, já filtrado para o estado de `lib/bluetooth.js`.
+ * Sem `bluetoothd` a promessa falha.
+ *
+ * @param {object} bus Gio.DBusConnection do sistema
+ * @param {?object} [cancellable]
+ * @returns {Promise<Map<string, object>>}
+ */
+function loadState(bus, cancellable = null) {
+    return new Promise((resolve, reject) => {
+        bus.call(BLUEZ, '/', OBJECT_MANAGER, 'GetManagedObjects', null,
+            new GLib.VariantType('(a{oa{sa{sv}}})'), Gio.DBusCallFlags.NO_AUTO_START,
+            -1, cancellable, (connection, result) => {
+                try {
+                    const [objects] = connection.call_finish(result).recursiveUnpack();
+                    const state = new Map();
+                    for (const [path, interfaces] of Object.entries(objects))
+                        addInterfaces(state, path, interfaces);
+                    resolve(state);
+                } catch (e) {
+                    reject(e);
+                }
+            });
+    });
+}
+
+/**
+ * Os dispositivos numa leitura só, sem acompanhar mudanças: para as preferências,
+ * que rodam em outro processo e só precisam da lista ao abrir.
+ *
+ * @param {?object} [cancellable]
+ * @returns {Promise<object[]>} normalizados, como `BluetoothService.devices`
+ */
+export async function readDevices(cancellable = null) {
+    return devicesFromState(await loadState(Gio.DBus.system, cancellable));
+}
+
 export class BluetoothService {
     /** @param {object} options @param {object} options.logger */
     constructor({logger}) {
@@ -177,22 +214,7 @@ export class BluetoothService {
 
     async _load() {
         try {
-            const reply = await new Promise((resolve, reject) => {
-                this._bus.call(BLUEZ, '/', OBJECT_MANAGER, 'GetManagedObjects', null,
-                    new GLib.VariantType('(a{oa{sa{sv}}})'), Gio.DBusCallFlags.NO_AUTO_START,
-                    -1, this._cancellable, (connection, result) => {
-                        try {
-                            resolve(connection.call_finish(result));
-                        } catch (e) {
-                            reject(e);
-                        }
-                    });
-            });
-
-            const [objects] = reply.recursiveUnpack();
-            this._state.clear();
-            for (const [path, interfaces] of Object.entries(objects))
-                addInterfaces(this._state, path, interfaces);
+            this._state = await loadState(this._bus, this._cancellable);
 
             this._logger.debug(`${this.devices.length} dispositivo(s) Bluetooth conhecido(s)`);
             this._notify();

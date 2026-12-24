@@ -129,6 +129,15 @@
       <summary>Settings saved before the last import</summary>
       <description>JSON snapshot used by “Undo last import”. Not meant to be edited.</description>
     </key>
+    <!-- O serviço do GNOME abre as preferências sem dizer a página e recusa abrir
+         uma segunda janela; o destino passa por aqui (lib/prefs-target.js). -->
+    <key name="preferences-target" type="s">
+      <default>''</default>
+      <summary>Where the preferences window opens</summary>
+      <description>Set by the extension right before it opens the preferences: a page
+      name, optionally followed by a colon and an item. The window goes there and
+      clears it. Not meant to be edited.</description>
+    </key>
     <key name="conflict-warnings" type="b">
       <default>true</default>
       <summary>Warn about conflicting extensions</summary>

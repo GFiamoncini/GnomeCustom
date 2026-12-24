@@ -60,7 +60,7 @@ Mexer em qualquer opção coberta por um perfil faz o seletor mostrar **Personal
 | Tema | Open Bar, User Themes | Tema: barra flutuante, cores do papel de parede, presets, tema do Shell |
 | Painel | Apps Menu | Painel: menu de aplicações (`Alt+F1`), botão Atividades |
 | Menu do logotipo | Logo Menu | Menu do logotipo |
-| Bluetooth | Bluetooth Battery Indicator | Bluetooth: limite de bateria baixa |
+| Bluetooth | Bluetooth Battery Indicator | Bluetooth: limite de bateria baixa, nomes dos dispositivos |
 | Volume | OSD Volume Number | — (o número substitui o ícone do aviso de volume) |
 | Mídia | Spotify Controls | Mídia: players permitidos, posição, largura, controles na barra, atalhos (padrão Ctrl+Alt+Super + ← anterior, ↑ tocar/pausar, → próxima) |
 | Mosaico | Forge | Mosaico: além dos atalhos do Forge, Ctrl+Shift+Super+setas cresce a janela, Super+T prende acima e Ctrl+Super+S abre estas preferências |
@@ -80,6 +80,16 @@ Code — nunca a grava nem a registra no log. Quando ela vence, o card diz "Sess
 até o próximo uso do Claude Code, que renova sozinho. A fonte não é uma API pública e pode
 mudar sem aviso. A cota é consultada no máximo a cada dois minutos por conta; depois de um
 `429`, o card espera o tempo pedido (ou dez minutos) mostrando os últimos números em âmbar.
+Se o relógio do computador for adiantado e voltar, a cota não fica parada esperando a data
+falsa chegar: espera de mais de duas horas é ignorada.
+
+**Nome de um dispositivo Bluetooth:** o lápis que aparece ao lado do ✕, com o mouse na linha
+do cartão, dá ao dispositivo um nome que só o GnomeCustom mostra — "Attack Shark X11" no lugar
+de "X11mouse2". Ele abre as preferências na página Bluetooth, em **Nomes dos dispositivos**,
+com o campo daquele dispositivo pronto para digitar; a mesma lista tem todos os pareados,
+inclusive os escondidos. O nome é gravado a cada tecla e aparece no cartão na hora. Apagar o
+campo volta ao nome do sistema, que fica como está no Bluetooth do GNOME. Esconder e renomear
+usam o mesmo endereço, então um dispositivo renomeado e escondido volta com o nome dado.
 
 **Dispositivos externos:** o ícone do pen-drive aparece na barra quando um pen-drive, cartão
 de memória ou HD externo é montado, e some com o último. O card lista um **aparelho** por

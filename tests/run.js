@@ -95,6 +95,7 @@ const Tweaks = await import(`${EXT}/lib/app-tweaks.js`);
 const Amoled = await import(`${EXT}/lib/amoled.js`);
 const Shortcuts = await import(`${EXT}/lib/shortcuts.js`);
 const Bt = await import(`${EXT}/lib/bluetooth.js`);
+const Target = await import(`${EXT}/lib/prefs-target.js`);
 const Dock = await import(`${EXT}/lib/dock.js`);
 const {isFirefoxPip} = await import(`${EXT}/lib/overview.js`);
 const {OverviewModule, FEATURES: OVERVIEW_FEATURES} = await import(`${EXT}/modules/overview/module.js`);
@@ -3111,6 +3112,18 @@ test('cota de IA: janela com o prazo vencido vale 0%, as outras ficam', () => {
     assertEqual(Ai.panelPercent([{gauges: current}]), 0, 'a barra acompanha:');
 });
 
+test('cota de IA: relógio que voltou não deixa leitura nem espera no futuro', () => {
+    const now = Date.parse('2026-12-02T12:00:00Z');
+    const minute = 60_000;
+    const january = Date.parse('2027-01-01T17:19:00Z');
+
+    assertEqual(Ai.settleClock({readAt: january, waitUntil: january}, now), {readAt: now, waitUntil: 0},
+        'datadas em janeiro:');
+    assertEqual(Ai.settleClock({readAt: now - minute, waitUntil: now + 90 * minute}, now),
+        {readAt: now - minute, waitUntil: now + 90 * minute}, 'espera de 1h30 continua valendo:');
+    assertEqual(Ai.settleClock({readAt: 0, waitUntil: 0}, now), {readAt: 0, waitUntil: 0}, 'nunca lido:');
+});
+
 test('cota de IA: faixas, valor da barra, ordem e escolha das contas, Retry-After', () => {
     assertEqual([0, 69.9, 70, 89, 90, 100].map(Ai.severity),
         ['calm', 'calm', 'warning', 'warning', 'critical', 'critical']);
@@ -3367,6 +3380,10 @@ test('atualizações: pacotes por nome, Flatpak pela saída do comando, e quando
     assertEqual(Updates.nextCheckDelay(now - hour, 6, now), 5 * hour, 'conta da última:');
     assertEqual(Updates.nextCheckDelay(now - 5 * hour, 2, now, 60000), 60000,
         'intervalo menor que o tempo passado: busca já');
+    // Busca feita com a data adiantada a janeiro, e o relógio de volta: sem isto,
+    // só voltaria a buscar quando janeiro chegasse.
+    assertEqual(Updates.nextCheckDelay(now + 30 * 24 * hour, 6, now, 60000), 60000,
+        'última no futuro: busca logo');
 });
 
 test('cota de IA: serviço acha as contas, lê sem escrever, guarda a leitura e respeita o 429', async () => {
@@ -3456,6 +3473,49 @@ test('cota de IA: serviço acha as contas, lê sem escrever, guarda a leitura e 
     assertEqual(personalCredentials(), before, 'a credencial não foi tocada:');
     service.destroy();
     fresh.destroy();
+});
+
+test('cota de IA: serviço volta a perguntar depois que a data adiantada volta', async () => {
+    GLib.unsetenv('CLAUDE_CONFIG_DIR');
+    const home = tempDir('gnomecustom-aiusage-relogio');
+    const file = home.resolve_relative_path('.claude/.credentials.json');
+    file.get_parent().make_directory_with_parents(null);
+    file.replace_contents(new TextEncoder().encode(JSON.stringify({claudeAiOauth: {
+        accessToken: 'tok', expiresAt: Date.parse('2027-02-01T00:00:00Z'), subscriptionType: 'max'}})),
+    null, false, Gio.FileCreateFlags.NONE, null);
+
+    let now = Date.parse('2027-01-01T17:00:00Z');   // a data foi a janeiro
+    const service = new ClaudeUsageService({
+        logger: new Logger({level: 'silent', sink: new FakeSink()}),
+        home: home.get_path(),
+        now: () => now,
+    });
+    let calls = 0;
+    let answer = {status: 200, body: JSON.stringify(AI_USAGE_RESPONSE)};
+    service._get = async () => {
+        calls++;
+        return answer;
+    };
+
+    // Em janeiro: uma leitura e, três minutos depois, um 429 que manda esperar.
+    await service.read();
+    now += 3 * 60_000;
+    answer = {status: 429, body: ''};
+    await service.read();
+    assertEqual(calls, 2);
+
+    // A data volta a dezembro. A leitura de janeiro passa a valer como de agora;
+    // a espera de janeiro, não.
+    now = Date.parse('2026-12-01T12:20:00Z');
+    answer = {status: 200, body: JSON.stringify(AI_USAGE_RESPONSE)};
+    await service.read();
+    assertEqual(calls, 2, 'a leitura ainda vale por dois minutos:');
+
+    now += 3 * 60_000;
+    const accounts = await service.read();
+    assertEqual(calls, 3, 'perguntou de novo, sem esperar janeiro:');
+    assertEqual([accounts[0].state, accounts[0].error, accounts[0].since], [Ai.State.OK, null, null]);
+    service.destroy();
 });
 
 test('clima: previsão real de Rio do Sul (SC) é lida por inteiro', () => {
@@ -4112,6 +4172,44 @@ test('bluetooth: o card mostra os pareados, conectados primeiro, menos os escond
     assertEqual(Bt.deviceStatus({connected: false}, false), 'paired');
     assertEqual(Bt.deviceStatus({connected: false}, true), 'connecting');
     assertEqual(Bt.deviceStatus({connected: true}, true), 'disconnecting');
+});
+
+test('bluetooth: apelido no lugar do nome do sistema, pela chave do endereço', () => {
+    const devices = [
+        {path: '/m', address: 'M', name: 'X11mouse2', paired: true, connected: true},
+        {path: '/k', address: 'K', name: 'AULA-F99Pro 5.0', paired: true, connected: true},
+        {path: '/f', address: 'F', name: 'JBL Tune 720BT', paired: true, connected: false},
+    ];
+    const named = Bt.applyNames(devices, {M: 'Attack Shark X11', K: '   ', Z: 'de um pareado que saiu'});
+
+    assertEqual(named.map(d => [d.name, d.systemName]), [
+        ['Attack Shark X11', 'X11mouse2'],
+        ['AULA-F99Pro 5.0', 'AULA-F99Pro 5.0'],
+        ['JBL Tune 720BT', 'JBL Tune 720BT'],
+    ], 'só espaços fica com o nome do sistema:');
+    assertEqual(devices[0].name, 'X11mouse2', 'a lista original não muda:');
+    assertEqual(Bt.visibleDevices(devices).map(d => d.path), ['/k', '/m', '/f'], 'sem apelido:');
+    assertEqual(Bt.visibleDevices(named).map(d => d.path), ['/m', '/k', '/f'], 'em ordem pelo apelido:');
+    assertEqual(Bt.visibleDevices(named, ['M']).map(d => d.path), ['/k', '/f'],
+        'esconder vale pelo endereço, com ou sem apelido:');
+    assertEqual(Bt.applyNames(devices).map(d => d.name), devices.map(d => d.name), 'sem apelidos:');
+
+    assertEqual(Bt.setDeviceName({}, 'M', ' Attack Shark X11 '), {M: 'Attack Shark X11'});
+    assertEqual(Bt.setDeviceName({M: 'a', K: 'b'}, 'M', '   '), {K: 'b'}, 'vazio apaga:');
+    assertEqual(Bt.setDeviceName({M: 'a'}, 'M', null), {}, 'nulo apaga:');
+    assertEqual(Bt.setDeviceName({K: 'b'}, '', 'x'), {K: 'b'}, 'sem endereço:');
+});
+
+test('preferências: destino de abertura, com item que tem dois-pontos', () => {
+    assertEqual(Target.formatPrefsTarget('bluetooth', 'AA:BB:CC:DD:EE:FF'), 'bluetooth:AA:BB:CC:DD:EE:FF');
+    assertEqual(Target.formatPrefsTarget('weather'), 'weather');
+    assertEqual(Target.parsePrefsTarget('bluetooth:AA:BB:CC:DD:EE:FF'),
+        {page: 'bluetooth', item: 'AA:BB:CC:DD:EE:FF'});
+    assertEqual(Target.parsePrefsTarget('weather'), {page: 'weather', item: null});
+    assertEqual(Target.parsePrefsTarget('bluetooth:'), {page: 'bluetooth', item: null});
+    assertEqual(Target.parsePrefsTarget(''), null, 'vazio:');
+    assertEqual(Target.parsePrefsTarget(null), null);
+    assertEqual(Target.parsePrefsTarget(':AA'), null, 'sem página:');
 });
 
 test('bluetooth: ícone simbólico e bateria baixa', () => {

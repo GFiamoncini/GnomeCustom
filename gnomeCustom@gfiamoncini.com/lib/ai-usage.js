@@ -261,6 +261,24 @@ export function retryAfterSeconds(header, nowMs) {
     return seconds > 0 && seconds < MAX_RETRY_SECONDS ? Math.ceil(seconds) : BACKOFF_SECONDS;
 }
 
+/**
+ * Horários marcados com o relógio adiantado. No WinDock (e8d7c8c, 2026-12-02) a
+ * data foi a janeiro por 18 minutos e voltou: a leitura e a espera do 429
+ * ficaram datadas no futuro, e a cota parou até a data falsa chegar. Uma
+ * leitura nunca é do futuro, e nenhuma espera pedida de verdade passa do teto
+ * do `Retry-After`.
+ *
+ * @param {{readAt: number, waitUntil: number}} state ms
+ * @param {number} nowMs
+ * @returns {{readAt: number, waitUntil: number}} os dois, com o que o relógio não alcança desfeito
+ */
+export function settleClock({readAt, waitUntil}, nowMs) {
+    return {
+        readAt: Math.min(readAt, nowMs),
+        waitUntil: waitUntil > nowMs + MAX_RETRY_SECONDS * 1000 ? 0 : waitUntil,
+    };
+}
+
 // ------------------------------------------------------------- exibição
 
 /**

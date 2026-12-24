@@ -7,8 +7,8 @@ produção na máquina dele**, instalada por symlink em
 `~/.local/share/gnome-shell/extensions/`; desde 2026-09-22 é a única extensão ativa.
 
 UUID `gnomeCustom@gfiamoncini.com`, licença GPL-3.0-or-later, build por `Makefile`
-(meson não está instalado). Ambiente atual: Fedora 44, GNOME Shell 50.5, Mutter 50.5,
-GJS 1.88, GTK 4.22, libadwaita 1.9, Wayland.
+(meson não está instalado). Ambiente atual: Fedora 45, GNOME Shell 51.2, Mutter 51.2,
+GJS 1.90, GTK 4.24, libadwaita 1.10, GLib 2.90, Wayland.
 
 ## Regras de trabalho
 

@@ -52,6 +52,7 @@ const CONFIG_KEYS = {
     'drag-swap': 'dragSwap',
     'skip-workspaces': 'skipWorkspaces',
     'window-rules': 'rules',
+    'float-sizes': 'floatSizes',
 };
 
 export class TilingModule extends Module {
@@ -396,6 +397,9 @@ export class TilingModule extends Module {
             break;
         case 'skip-workspaces':
             this._settings.set_value(key, new GLib.Variant('ai', value));
+            break;
+        case 'float-sizes':
+            this._settings.set_value(key, new GLib.Variant('a{s(uu)}', value));
             break;
         case 'gap-increment':
             this._settings.set_uint(key, value);

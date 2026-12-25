@@ -108,6 +108,12 @@ const t = header + `  <schema id="org.gnome.shell.extensions.gnomecustom.tiling"
       <summary>Workspaces where tiling is off</summary>
       <description>Workspace indices, starting at 0.</description>
     </key>
+    <key name="float-sizes" type="a{s(uu)}">
+      <default>{}</default>
+      <summary>Last size of floating windows, by application</summary>
+      <description>Window class to width and height, saved when a window floated with
+      the shortcut is resized with the mouse or keyboard.</description>
+    </key>
     <key name="window-rules" type="s">
       <default>'${esc(rulesJson.replace(/'/g, "\\'"))}'</default>
       <summary>Windows that always float</summary>

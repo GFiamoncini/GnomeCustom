@@ -47,7 +47,7 @@ GJS 1.90, GTK 4.24, libadwaita 1.10, GLib 2.90, Wayland.
 - **bluetooth:** só BlueZ; barra com ícone + % de cada conectado; vermelho em 20%.
 - **dock:** só no monitor principal (o LG), fixo com struts, ícone até 24.
 - **tiling:** flutuar por janela vive **só em memória** (o Forge gravava por `wmId` e
-  isso quebrava o toggle); janela que flutua por tipo ou regra também fica no topo.
+  isso quebrava o toggle), e só o último tamanho persiste, por classe (`float-sizes`); janela que flutua por tipo ou regra também fica no topo.
 - **tema:** cores próprias da barra (estilo Dash to Dock), preto AMOLED por cópia do
   tema (`lib/amoled.js`), e o tema pode alcançar os aplicativos
   (`services/system/app-theme.js` + `app-tweaks.js`).

@@ -305,7 +305,7 @@ export class TilingController {
             return;
         this._touch(id);
         if (this._running && id !== this._yieldedTo)
-            this._restoreTop();
+            this._restoreTop(id);
     }
 
     workspaceSwitched() {
@@ -976,7 +976,7 @@ export class TilingController {
     }
 
     /** O foco saiu da janela nova: as flutuantes voltam para o topo. */
-    _restoreTop() {
+    _restoreTop(focused) {
         if (this._yielded.size === 0)
             return;
         const yielded = [...this._yielded];
@@ -984,5 +984,8 @@ export class TilingController {
         this._yieldedTo = null;
         for (const id of yielded)
             this._sync(id, {anchor: 'end'});
+        // Voltar ao topo põe cada uma na frente da anterior: a do foco vai por último.
+        if (yielded.includes(focused))
+            this._win.raise(focused);
     }
 }

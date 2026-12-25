@@ -2416,6 +2416,22 @@ test('controlador: janela nova abre na frente das flutuantes "no topo", que volt
     assert(!ws.above.has(pinned), 'parar solta até o que foi preso');
 });
 
+test('controlador: fechar a janelinha de um app flutuante não o deixa atrás de outra flutuante', () => {
+    const {ws, controller} = makeTiling();
+    const app = ws.add({type: 'dialog'});
+    ws.add({type: 'dialog'});       // subiu depois: volta ao topo depois do app
+    controller.start();
+    const prompt = ws.add({skipTaskbar: true, transient: true});
+    ws.focused = prompt;
+    controller.windowAdded(prompt);
+    assert(!ws.above.has(app), 'as flutuantes cedem à janelinha');
+
+    ws.focused = app;
+    controller.focusChanged(app);
+    assert(ws.above.has(app), 'o app volta para o topo');
+    assertEqual(ws.raised.at(-1), app, 'e na frente da outra:');
+});
+
 test('controlador: Super+T numa janela do tiling não cai com uma troca de título', () => {
     const {ws, controller} = makeTiling();
     const a = ws.add();

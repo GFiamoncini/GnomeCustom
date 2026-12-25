@@ -627,3 +627,15 @@ reajustada.
   da janela principal e estragaria o tamanho dela.
 - Conferido no Shell isolado, com uma janela GTK em Wayland: de 1040×651 para 840×531,
   mosaico e de volta a 840×531; uma segunda janela da mesma aplicação também.
+
+
+## App flutuante ia para trás ao fechar uma janelinha dele (2026-12-25)
+
+Defeito relatado no LNotas: ao criar um caderno, o app "minimizava".
+
+- A janelinha do nome (fora da barra de tarefas) faz as flutuantes cederem o topo. Na
+  volta, `make_above` põe cada uma na frente da anterior, e a última a flutuar cobria o
+  app em uso, que continuava com o foco.
+- Agora a janela que recebeu o foco sobe por último (`_restoreTop`).
+- Conferido no Shell isolado, com o LNotas e o editor de texto flutuando, nesta ordem:
+  antes o editor cobria o LNotas depois do OK; agora o LNotas fica na frente.

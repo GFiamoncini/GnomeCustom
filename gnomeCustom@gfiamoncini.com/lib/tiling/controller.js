@@ -63,6 +63,7 @@ export const DEFAULT_TILING_CONFIG = Object.freeze({
     floatOnTop: true,
     focusBorder: true,
     rules: [],
+    floatSizes: {},          // classe → [largura, altura]
     skipWorkspaces: [],
     resizeAmount: 15,
     dragSwap: true,
@@ -342,6 +343,8 @@ export class TilingController {
         this._grab = null;
         // O usuário arrastou a janela: o pedido antigo não vale mais.
         this._requested.delete(id);
+        if (this._running && this._floating.has(id) && grabEdges(op).resizing)
+            this._saveFloatSize(id);
         if (!this._running || !grab || grab.id !== id || !this._tree.has(id))
             return;
 
@@ -767,10 +770,24 @@ export class TilingController {
 
         this._floating.add(id);
         this._tree.remove(id);
-        this._place(id, floatRect(this._win.workArea(desc.monitor, this._workspaceOf(desc))));
+        this._place(id, this._floatRectFor(desc));
         this._setRaised(id, this._config.floatOnTop);
         this._requestRender();
         return true;
+    }
+
+    /** Onde a janela flutua: centralizada, com o último tamanho da aplicação, se houver. */
+    _floatRectFor(desc) {
+        const area = this._win.workArea(desc.monitor, this._workspaceOf(desc));
+        const size = this._config.floatSizes[desc.wmClass];
+        return size ? centerRect(area, {width: size[0], height: size[1]}) : floatRect(area);
+    }
+
+    /** Guarda o tamanho por aplicação, nunca por id de janela (AD-25). */
+    _saveFloatSize(id) {
+        const {wmClass} = this._win.describe(id);
+        const {width, height} = this._win.frameRect(id);
+        this._requestSetting('float-sizes', {...this._config.floatSizes, [wmClass]: [width, height]});
     }
 
     /** Prende (ou solta) a janela acima das outras, como o Alt+T do WinDock. */
@@ -797,7 +814,7 @@ export class TilingController {
         // agora.
         const wasTiled = this._tree.has(id);
         if (floating && wasTiled) {
-            this._place(id, floatRect(this._win.workArea(desc.monitor, this._workspaceOf(desc))));
+            this._place(id, this._floatRectFor(desc));
             this._setRaised(id, this._config.floatOnTop);
         } else if (!floating) {
             this._setRaised(id, false);

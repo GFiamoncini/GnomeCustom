@@ -108,7 +108,9 @@ obrigatórias. A página Animação avisa quando é o caso.
 As janelas se organizam lado a lado. Novas janelas abrem ao lado da última usada; `Super+V` ou
 `Super+K` antes de abrir escolhe a direção da divisão.
 
-- **Flutuar uma janela:** `Super+C`. Vale só para aquela janela, enquanto ela existir.
+- **Flutuar uma janela:** `Super+C`. Vale só para aquela janela, enquanto ela existir. O
+  tamanho que você der a ela fica guardado para a aplicação, e o próximo `Super+C` a abre
+  com ele.
 - **Aplicações que sempre flutuam:** Mosaico → *Janelas que sempre flutuam* (por classe e,
   opcionalmente, título). Já vem com as 28 regras do Forge (calculadora, splash das IDEs…).
 - **Arrastar** uma janela sobre outra troca as duas. Arrastar a borda ajusta a divisão.

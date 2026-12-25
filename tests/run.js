@@ -2085,6 +2085,7 @@ function makeTiling({monitors, workspaces, config = {}} = {}) {
     const toConfig = {
         'tiling-mode': 'tilingMode', 'focus-border': 'focusBorder',
         'gap-increment': 'gapIncrement', 'skip-workspaces': 'skipWorkspaces', 'window-rules': 'rules',
+        'float-sizes': 'floatSizes',
     };
     const controller = new TilingController({
         windows: ws,
@@ -2212,6 +2213,52 @@ test('controlador: flutuar por janela é só memória, centraliza e fica no topo
     assert(controller.run({type: 'float-toggle'}), 'deveria voltar');
     assert(controller.isTiled(b) && !ws.above.has(b), 'volta ao tiling e sai do topo');
     assertEqual(requests, [], 'flutuar por janela nunca grava configuração:');
+});
+
+test('controlador: flutuar reabre com o último tamanho da aplicação', () => {
+    const {ws, controller, requests} = makeTiling();
+    const a = ws.add();
+    const other = ws.add({wmClass: 'org.gnome.Nautilus'});
+    controller.start();
+    controller.render();
+    ws.focused = a;
+    const area = ws.workArea(0);
+    const resize = (id, width, height) => {
+        controller.grabBegin(id, 8193);          // borda direita
+        ws.moveResize(id, {...rectOf(ws, id), width, height});
+        controller.grabEnd(id, 8193);
+    };
+
+    resize(a, 700, 400);
+    assertEqual(requests, [], 'redimensionar no mosaico não grava:');
+
+    controller.run({type: 'float-toggle'});
+    controller.grabBegin(a, 1);
+    controller.grabEnd(a, 1);
+    assertEqual(requests, [], 'só mover também não:');
+
+    resize(a, 900, 500);
+    assertEqual(requests.at(-1), ['float-sizes', {'org.gnome.TextEditor': [900, 500]}]);
+    resize(a, 800, 450);
+    controller.run({type: 'float-toggle'});
+    controller.render();
+    controller.run({type: 'float-toggle'});
+    assertEqual(rectOf(ws, a), Geometry.centerRect(area, {width: 800, height: 450}), 'vale o último:');
+
+    const fresh = ws.add();
+    controller.windowAdded(fresh);
+    ws.focused = fresh;
+    controller.run({type: 'float-toggle'});
+    assertEqual(rectOf(ws, fresh).width, 800, 'janela nova da mesma aplicação:');
+
+    ws.focused = other;
+    controller.run({type: 'float-toggle'});
+    assertEqual(rectOf(ws, other), Geometry.floatRect(area), 'outra aplicação fica no padrão:');
+
+    controller.run({type: 'float-toggle'});
+    controller.setConfig({floatSizes: {'org.gnome.Nautilus': [9000, 9000]}});
+    controller.run({type: 'float-toggle'});
+    assertEqual(rectOf(ws, other), area, 'maior que o monitor: limitado à área útil:');
 });
 
 test('controlador: Super+C duas vezes devolve ao lugar a janela sozinha no monitor', () => {

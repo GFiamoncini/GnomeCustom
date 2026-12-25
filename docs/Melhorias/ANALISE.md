@@ -612,3 +612,18 @@ descartada. Corrigido no mesmo dia, a pedido: cada caixa sai da lista no própri
 `destroy`, que chega antes de os filhos saírem, e o `undo` não desliga de novo os sinais
 dela. No Shell isolado com a configuração dele (ilhas ligadas): 22 avisos na saída antes,
 0 depois; as ilhas iguais na foto, e remarcadas na hora quando o botão do Bluetooth some.
+
+
+## Flutuante reabre com o último tamanho (2026-12-25)
+
+Pedido (LNotas): toda janela posta para flutuar voltava a 65% × 75% e precisava ser
+reajustada.
+
+- Ao soltar a borda de uma janela posta para flutuar, o tamanho vai para `float-sizes`
+  (classe → largura e altura). O próximo flutuar, daquela janela ou de outra da mesma
+  aplicação, centraliza com ele, limitado à área útil do monitor.
+- Por classe, nunca por id de janela (AD-25). Os encaixes de 1/3 e 2/3 não gravam, nem
+  redimensionar diálogos ou janelas que flutuam por regra: um diálogo tem a mesma classe
+  da janela principal e estragaria o tamanho dela.
+- Conferido no Shell isolado, com uma janela GTK em Wayland: de 1040×651 para 840×531,
+  mosaico e de volta a 840×531; uma segunda janela da mesma aplicação também.
